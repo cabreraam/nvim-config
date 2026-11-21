@@ -68,8 +68,18 @@ return {
 			},
 			{
 				name = "Attach to process (GDB)",
-				type = "gdb",
+				type = "cppdbg",
 				request = "attach",
+				MIMode = "gdb",
+				cwd = "${workspaceFolder}",
+				program = function()
+					local path = vim.fn.input({
+						prompt = "Path to executable: ",
+						default = vim.fn.getcwd() .. "/",
+						completion = "file",
+					})
+					return path ~= "" and path or dap.ABORT
+				end,
 				processId = require("dap.utils").pick_process,
 			},
 		}
