@@ -1,3 +1,8 @@
+-- Configure completion before Mason or the local configs enable any servers.
+vim.lsp.config("*", {
+	capabilities = require("cmp_nvim_lsp").default_capabilities(),
+})
+
 -- Get the path to your nvim config's lsp directory
 -- stdpath("config") returns ~/.config/nvim
 local lsp_dir = vim.fn.stdpath("config") .. "/lsp"

@@ -1,10 +1,19 @@
 return {
 	{
-		"williamboman/mason.nvim",
+		"mason-org/mason.nvim",
 		opts = {},
 	},
 	{
-		"williamboman/mason-lspconfig.nvim",
+		"mason-org/mason-lspconfig.nvim",
+		dependencies = {
+			"mason-org/mason.nvim",
+			"neovim/nvim-lspconfig",
+			"hrsh7th/cmp-nvim-lsp",
+		},
+		config = function(_, opts)
+			require("config.lsp")
+			require("mason-lspconfig").setup(opts)
+		end,
 		opts = {
 			ensure_installed = {
 				"basedpyright",
@@ -54,7 +63,7 @@ return {
 	{
 		"jay-babu/mason-null-ls.nvim",
 		dependencies = {
-			"williamboman/mason.nvim",
+			"mason-org/mason.nvim",
 			"nvimtools/none-ls.nvim",
 		},
 		opts = {
