@@ -15,6 +15,7 @@ return {
 			require("mason-lspconfig").setup(opts)
 		end,
 		opts = {
+			automatic_enable = { exclude = { "jdtls" } },
 			ensure_installed = {
 				"basedpyright",
 				"lua_ls",
@@ -34,7 +35,7 @@ return {
 		opts = {
 			ensure_installed = {
 				"cppdbg",
-				"java-debug-adapter",
+				"javadbg",
 			}, -- or "codelldb"
 			automatic_installation = true,
 			handlers = {
