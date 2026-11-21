@@ -1,16 +1,18 @@
 # Anthony's Neovim Config
 
 ## Dependencies
-- Need treesitter-cli
-  ```
-  sudo npm install -g tree-sitter-cli
-  ```
-  or locally via
-  ```
-  npm install tree-sitter-cli
-  ```
-  but note that you'll have to find where it was locally installed and then add
-  this to your path
+
+- Neovim 0.12 or newer for the pinned Tree-sitter `main` API.
+- Git, `curl`, `tar`, and a C compiler for plugin and parser installation.
+- `tree-sitter` CLI 0.26.1 or newer, installed through a system package manager
+  or Cargo (`cargo install --locked tree-sitter-cli`), rather than npm.
+- `ripgrep` for Telescope live grep.
+- Node.js/npm for Markdown preview and language tools that require them.
+- Python with `debugpy` available to `python` for Python debugging.
+- GDB for C/C++ debugging, and a compatible JDK for Java/JDTLS.
+
+Mason installs configured language servers and debug adapters. Install `clangd`
+and any other servers managed outside Mason on your `PATH`.
 
 ## Java
 

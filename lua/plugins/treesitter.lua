@@ -1,57 +1,63 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
-	build = ":TSUpdate",
 	branch = "main",
+	lazy = false,
+	build = ":TSUpdate",
 	config = function()
-		require("nvim-treesitter").setup({
-			-- A list of parser names, or "all" (the listed parsers MUST always be installed)
-			ensure_installed = {
-				"c",
-				"lua",
-				"python",
-				"vim",
-				"vimdoc",
-				"query",
-				"markdown",
-				"markdown_inline",
-			},
+		local treesitter = require("nvim-treesitter")
+		treesitter.setup({})
+		local available = {}
+		for _, lang in ipairs(treesitter.get_available()) do
+			available[lang] = true
+		end
+		local installing = {}
 
-			-- Install parsers synchronously (only applied to `ensure_installed`)
-			sync_install = false,
-
-			-- Automatically install missing parsers when entering buffer
-			-- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-			auto_install = true,
-
-			-- List of parsers to ignore installing (or "all")
-			ignore_install = { "javascript" },
-
-			---- If you need to change the installation directory of the parsers (see -> Advanced Setup)
-			-- parser_install_dir = "/some/path/to/store/parsers", -- Remember to run vim.opt.runtimepath:append("/some/path/to/store/parsers")!
-
-			highlight = {
-				enable = true,
-
-				-- NOTE: these are the names of the parsers and not the filetype. (for example if you want to
-				-- disable highlighting for the `tex` filetype, you need to include `latex` in this list as this is
-				-- the name of the parser)
-				-- list of language that will be disabled
-				disable = { "c", "rust" },
-				-- Or use a function for more flexibility, e.g. to disable slow treesitter highlight for large files
-				disable = function(lang, buf)
-					local max_filesize = 100 * 1024 -- 100 KB
-					local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(buf))
-					if ok and stats and stats.size > max_filesize then
-						return true
+		local function start_highlighting(bufnr)
+			if not vim.api.nvim_buf_is_valid(bufnr) or vim.bo[bufnr].buftype ~= "" then
+				return
+			end
+			local lang = vim.treesitter.language.get_lang(vim.bo[bufnr].filetype)
+			-- Preserve the language exclusions and the 100 KiB size limit.
+			if not lang or lang == "c" or lang == "rust" then
+				vim.treesitter.stop(bufnr)
+				return
+			end
+			local size = vim.api.nvim_buf_get_offset(bufnr, vim.api.nvim_buf_line_count(bufnr))
+			if size > 100 * 1024 then
+				vim.treesitter.stop(bufnr)
+				return
+			end
+			-- A parser may still be downloading on the first run.
+			local started = pcall(vim.treesitter.start, bufnr, lang)
+			if not started and available[lang] and lang ~= "javascript" and not installing[bufnr] then
+				installing[bufnr] = true
+				treesitter.install({ lang }):await(vim.schedule_wrap(function()
+					if vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_buf_is_loaded(bufnr) then
+						start_highlighting(bufnr)
 					end
-				end,
+					installing[bufnr] = nil
+				end))
+			end
+		end
 
-				-- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-				-- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-				-- Using this option may slow down your editor, and you may see some duplicate highlights.
-				-- Instead of true it can also be a list of languages
-				additional_vim_regex_highlighting = false,
-			},
+		vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+			group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
+			callback = function(event)
+				start_highlighting(event.buf)
+			end,
 		})
+		treesitter
+			.install({ "c", "lua", "python", "vim", "vimdoc", "query", "markdown", "markdown_inline" })
+			:await(vim.schedule_wrap(function(err)
+				if err then
+					vim.notify("Tree-sitter parser installation failed: " .. tostring(err), vim.log.levels.WARN)
+					return
+				end
+				for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+					if vim.api.nvim_buf_is_loaded(bufnr) then
+						start_highlighting(bufnr)
+					end
+				end
+			end))
 	end,
 }
