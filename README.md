@@ -14,6 +14,20 @@
 Mason installs configured language servers and debug adapters. Install `clangd`
 and any other servers managed outside Mason on your `PATH`.
 
+## CMake and clangd
+
+Enable `CMAKE_EXPORT_COMPILE_COMMANDS` when configuring a Ninja or Makefiles build.
+Then, from the project root, link the active build's compilation database:
+
+```sh
+ln -s /absolute/path/to/build/compile_commands.json compile_commands.json
+```
+
+When switching builds, update that symlink to the selected build's database and
+restart clangd with `:lsp restart clangd`. Exclude this machine-specific symlink
+using the project's `.git/info/exclude`. The editor no longer interprets
+`CMakePresets.json` or `.nvim-cmake-preset` to choose a build directory.
+
 ## Java
 
 `ftplugin/java.lua` starts or attaches JDTLS for each Java buffer; Mason's automatic
