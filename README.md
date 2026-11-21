@@ -14,6 +14,14 @@
 Mason installs configured language servers and debug adapters. Install `clangd`
 and any other servers managed outside Mason on your `PATH`.
 
+## Plugin versions
+
+Keep `lazy-lock.json` in version control. On an existing installation, use
+`:Lazy restore` to return plugins to the recorded versions. Use `:Lazy update`
+for deliberate updates, and review the resulting lockfile changes. Tree-sitter
+parsers install asynchronously on first startup; check `:checkhealth nvim-treesitter`
+if highlighting is missing.
+
 ## CMake and clangd
 
 Enable `CMAKE_EXPORT_COMPILE_COMMANDS` when configuring a Ninja or Makefiles build.
